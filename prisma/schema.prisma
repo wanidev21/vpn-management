@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  PENDING
+  IN_USE
+  COMPLETED
+  REJECTED
+}
+
+enum RequestType {
+  VPN_ACCOUNT
+  PORT_FORWARDING
+}
+
+model VpnRequest {
+  id               Int         @id @default(autoincrement())
+  status           Status      @default(PENDING)
+  requestType      RequestType
+  requesterName    String
+  requesterAccount String
+  usagePeriodStart DateTime
+  usagePeriodEnd   DateTime
+  usagePurpose     String
+  internalIp       String?
+  internalPort     String?
+  externalIp       String?
+  externalPort     String?
+  requestDetail    String?
+  processorName    String?
+  processedAt      DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  comments        Comment[]
+  changeHistories ChangeHistory[]
+
+  @@index([status])
+  @@index([usagePeriodStart])
+  @@index([status, usagePeriodEnd])
+}
+
+model Comment {
+  id         Int      @id @default(autoincrement())
+  requestId  Int
+  authorName String
+  content    String
+  createdAt  DateTime @default(now())
+
+  request VpnRequest @relation(fields: [requestId], references: [id])
+
+  @@index([requestId])
+}
+
+model ChangeHistory {
+  id        Int      @id @default(autoincrement())
+  requestId Int
+  userName  String
+  field     String
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime @default(now())
+
+  request VpnRequest @relation(fields: [requestId], references: [id])
+
+  @@index([requestId])
+}
